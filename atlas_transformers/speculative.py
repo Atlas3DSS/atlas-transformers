@@ -562,17 +562,16 @@ def _draft_4state_burst(
                     break
                 q_active = q_masked
 
-        if temperature <= 0.0:
-            tok = int(q_active.argmax(dim=-1).item())
-        else:
-            tok = _sample_from_probs(q_active, generator)
-
-        p_tok = float(q_active[tok].item())
+        # Evaluate the 4-state stick BEFORE sampling using distribution-level observables
+        # (peak probability and Shannon entropy of q_active). This ensures stop/continue
+        # gating is independent of the stochastic draw `tok ~ q_active`, preserving exact
+        # Leviathan/Chen target distribution identity with zero post-sample selection bias.
+        p_peak = float(q_active.max().item())
         ent = _distribution_entropy(q_active)
         dec = controller.decide(
             nogood_hit=False,
             suffix_match_len=0,
-            draft_prob=p_tok,
+            draft_prob=p_peak,
             draft_entropy=ent,
             has_neural_proposal=True,
         )
@@ -582,6 +581,11 @@ def _draft_4state_burst(
             break
         if dec.horizon_cap <= step:
             break
+
+        if temperature <= 0.0:
+            tok = int(q_active.argmax(dim=-1).item())
+        else:
+            tok = _sample_from_probs(q_active, generator)
 
         draft_tokens.append(tok)
         draft_proposals.append(q_active if temperature > 0.0 else None)
