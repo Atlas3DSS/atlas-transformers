@@ -384,34 +384,42 @@ class TestSpeculativeStick(unittest.TestCase):
                 return type("Out", (), {"logits": logits})()
 
         prompt = torch.tensor([[0]], dtype=torch.long)
-        # Case A: q=[0.18, 0.82], p=[0.5, 0.5], tau_nogood=0.20 (previously biased to 0.59, z=16.6)
+        # Case A: q=[0.18, 0.82], p=[0.5, 0.5], tau_nogood=0.20 (previously biased to 0.59, z=16.6).
+        # max_new_tokens=3 ensures prefill (1 tok) leaves remaining=2 -> max_draft_budget=1 (drafts step=0).
         target_a = _Const2TokModel([0.5, 0.5])
         draft_a = _Const2TokModel([0.18, 0.82])
         cfg_a = StickConfig(tau_nogood=0.20, tau_low=0.35, tau_high=0.75, h_high=2.0, k_likely_nogood=1, t1_min_order=6, t1_max_order=6, t1_confident_order=6)
         n_a = 2000
         ones_a = 0
+        drafted_a = 0
         for i in range(n_a):
             res = speculative_generate(
-                target_a, prompt, max_new_tokens=2, policy="4state_stick",
+                target_a, prompt, max_new_tokens=3, policy="4state_stick",
                 draft_model=draft_a, temperature=1.0, stick_config=cfg_a, seed=1000 + i,
             )
             ones_a += int(res.token_ids[1] == 1)
+            drafted_a += res.neural_draft_tokens
+        self.assertGreater(drafted_a, 0, "Case A must actually draft tokens at step=0")
         p_hat_a = ones_a / n_a
         z_a = abs(p_hat_a - 0.5) / math.sqrt(0.25 / n_a)
         self.assertLess(z_a, 3.5, f"Case A stochastic bias detected: p_hat={p_hat_a:.4f}, z={z_a:.2f}")
 
-        # Case B: q=[0.30, 0.70], p=[0.5, 0.5], default StickConfig at step=1 (previously biased to 0.65, z=21.2)
+        # Case B: q=[0.30, 0.70], p=[0.5, 0.5], default StickConfig at step=1 (previously biased to 0.65, z=21.2).
+        # max_new_tokens=4 ensures prefill (1 tok) leaves remaining=3 -> max_draft_budget=2 (reaches step=1).
         target_b = _Const2TokModel([0.5, 0.5])
         draft_b = _Const2TokModel([0.30, 0.70])
         cfg_b = StickConfig(tau_nogood=0.05, tau_low=0.35, tau_high=0.75, h_high=2.0, k_likely_nogood=1, t1_min_order=6, t1_max_order=6, t1_confident_order=6)
         n_b = 2000
         ones_b = 0
+        drafted_b = 0
         for i in range(n_b):
             res = speculative_generate(
-                target_b, prompt, max_new_tokens=3, policy="4state_stick",
+                target_b, prompt, max_new_tokens=4, policy="4state_stick",
                 draft_model=draft_b, temperature=1.0, stick_config=cfg_b, seed=5000 + i,
             )
             ones_b += int(res.token_ids[2] == 1)
+            drafted_b += res.neural_draft_tokens
+        self.assertGreater(drafted_b, n_b, "Case B must actually draft tokens at step=1 (>1 draft/trial)")
         p_hat_b = ones_b / n_b
         z_b = abs(p_hat_b - 0.5) / math.sqrt(0.25 / n_b)
         self.assertLess(z_b, 3.5, f"Case B stochastic bias detected: p_hat={p_hat_b:.4f}, z={z_b:.2f}")
