@@ -7,28 +7,22 @@ Zero import cost when ``sglang`` is not installed: neither ``sglang`` nor
 from __future__ import annotations
 
 import importlib
-import pathlib
 from typing import Any, Callable
 
-SGLANG_ARCHITECTURE_MAP: dict[str, str] = {
-    "llama": "LlamaForCausalLM",
-    "mistral": "MistralForCausalLM",
-    "qwen2": "Qwen2ForCausalLM",
-    "qwen3": "Qwen3ForCausalLM",
-    "qwen3_moe": "Qwen3MoeForCausalLM",
-    "mixtral": "MixtralForCausalLM",
-    "gemma2": "Gemma2ForCausalLM",
-    "phi3": "Phi3ForCausalLM",
-    "deepseek_v3": "DeepseekV3ForCausalLM",
-    "gpt2": "GPT2LMHeadModel",
-    "gpt_neox": "GPTNeoXForCausalLM",
-}
+from ._base import CAUSAL_ARCHITECTURE_MAP, _InteropBackendBase
+
+SGLANG_ARCHITECTURE_MAP: dict[str, str] = dict(CAUSAL_ARCHITECTURE_MAP)
 
 
-class SGLangRadixAttentionBackend:
+class SGLangRadixAttentionBackend(_InteropBackendBase):
     """4-op ExecutionBackend bridging atlas-transformers into SGLang RadixAttention."""
 
     name: str = "sglang_radix_attention"
+    _default_module: str = "sglang.srt.layers.radix_attention"
+    _default_attr_chain: tuple[str, ...] = ("RadixAttention",)
+    _missing_msg: str = (
+        "SGLang is not installed; install optional extra 'sglang' or pass radix_attention_fn."
+    )
 
     def __init__(
         self,
@@ -38,17 +32,6 @@ class SGLangRadixAttentionBackend:
     ) -> None:
         self._radix_attention_fn = radix_attention_fn
         self._all_reduce_fn = all_reduce_fn
-
-    def _resolve_radix_attention(self) -> Callable[..., Any]:
-        if self._radix_attention_fn is not None:
-            return self._radix_attention_fn
-        try:
-            mod = importlib.import_module("sglang.srt.layers.radix_attention")
-            return getattr(mod, "RadixAttention")
-        except Exception as exc:
-            raise RuntimeError(
-                "SGLang is not installed; install optional extra 'sglang' or pass radix_attention_fn."
-            ) from exc
 
     def attention(
         self,
@@ -64,8 +47,8 @@ class SGLangRadixAttentionBackend:
         past_len: int = 0,
         layer_idx: int | None = None,
     ) -> Any:
-        fn = self._resolve_radix_attention()
-        return fn(
+        return self._dispatch_attention(
+            self._radix_attention_fn,
             q,
             k,
             v,
@@ -77,34 +60,6 @@ class SGLangRadixAttentionBackend:
             past_len=past_len,
             layer_idx=layer_idx,
         )
-
-    def linear(
-        self,
-        x: Any,
-        weight: Any,
-        bias: Any = None,
-        *,
-        transposed: bool = False,
-    ) -> Any:
-        from ..primitives import linear_op
-
-        return linear_op(x, weight, bias, transposed=transposed)
-
-    def all_reduce(self, x: Any) -> Any:
-        if self._all_reduce_fn is not None:
-            return self._all_reduce_fn(x)
-        return x
-
-    def load_weights(
-        self,
-        source: str | pathlib.Path,
-        *,
-        device: str = "cpu",
-        dtype: Any = None,
-    ) -> dict[str, Any]:
-        from ..primitives import safe_safetensors_loader
-
-        return safe_safetensors_loader(source, device=device, dtype=dtype)
 
 
 def register_with_sglang(

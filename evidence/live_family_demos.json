@@ -1,0 +1,768 @@
+{
+  "schema": "atlas_transformers_live_family_demos/v1",
+  "certifies_zero_unknowns": false,
+  "zero_pickle": true,
+  "hardware": {
+    "cpu_model": "AMD Ryzen 9 5900XT 16-Core Processor",
+    "architecture": "x86_64",
+    "physical_cores": 16,
+    "logical_cores": 32,
+    "host_ram_gib": 62.69,
+    "os": "Linux-6.8.0-149-generic-x86_64-with-glibc2.39",
+    "python_version": "3.12.3",
+    "parity_execution_device": "cpu"
+  },
+  "reference_oracle": {
+    "package": "transformers",
+    "version": "4.57.3",
+    "torch_version": "2.9.1+cu126"
+  },
+  "demos": {
+    "qwen3_4b_real_generation": {
+      "demo": "demo_1_qwen3_4b_real_generation",
+      "family": "qwen3",
+      "repo_id": "Qwen/Qwen3-4B",
+      "snapshot_revision": "1cfa9a7208912126459214e8b04321603b3df60c",
+      "dtype": "bfloat16",
+      "device": "cpu",
+      "sharded_safetensors_files": 3,
+      "num_parameters": 4022468096,
+      "prompt": "The Pythagorean theorem states that in a right triangle,",
+      "prompt_token_ids": [
+        785,
+        5355,
+        95362,
+        45195,
+        57817,
+        5302,
+        429,
+        304,
+        264,
+        1290,
+        21495,
+        11
+      ],
+      "max_new_tokens": 16,
+      "hf_generated_token_ids": [
+        279,
+        9334,
+        315,
+        279,
+        9751,
+        65628,
+        810,
+        374,
+        6144,
+        311,
+        279,
+        2629,
+        315,
+        279,
+        31340,
+        315
+      ],
+      "atlas_generated_token_ids": [
+        279,
+        9334,
+        315,
+        279,
+        9751,
+        65628,
+        810,
+        374,
+        6144,
+        311,
+        279,
+        2629,
+        315,
+        279,
+        31340,
+        315
+      ],
+      "hf_generated_text": " the square of the hypotenuse is equal to the sum of the squares of",
+      "atlas_generated_text": " the square of the hypotenuse is equal to the sum of the squares of",
+      "token_match_count": 16,
+      "token_exact_match_rate": 1.0,
+      "first_step_logit_max_abs_diff": 0.0,
+      "all_steps_logit_max_abs_diff": 0.0,
+      "hf_load_s": 0.256,
+      "atlas_load_s": 0.008,
+      "hf_generate_wall_s": 18.459,
+      "atlas_generate_wall_s": 10.471,
+      "atlas_seam_live_demo": {
+        "hook_points_registered": [
+          "post_attn",
+          "mlp_or_moe_residual",
+          "pre_lm_head"
+        ],
+        "target_layer_idx": 35,
+        "toggle_off_max_abs_diff": 0.0,
+        "toggle_off_bit_exact": true,
+        "toggle_off_hooks_fired": 0,
+        "toggle_on_max_abs_diff": 1.34375,
+        "toggle_on_hooks_fired": [
+          "post_attn:35",
+          "mlp_or_moe_residual:35",
+          "pre_lm_head:None"
+        ],
+        "baseline_top1_token_id": 279,
+        "baseline_top1_token_text": " the",
+        "toggle_on_top1_token_id": 279,
+        "toggle_on_top1_token_text": " the",
+        "toggle_restored_off_max_abs_diff": 0.0,
+        "toggle_restored_bit_exact": true,
+        "toggle_restored_hooks_fired": 0
+      }
+    },
+    "whisper_small_en_real_speech": {
+      "demo": "demo_2_whisper_small_en_real_speech_model",
+      "family": "whisper",
+      "repo_id": "openai/whisper-small.en",
+      "snapshot_revision": "e8727524f962ee844a7319d92be39ac1bd25655a",
+      "dtype": "float32",
+      "device": "cpu",
+      "num_parameters": 241734144,
+      "input_source": "synthetic_deterministic_formant_waveform_16khz_2s",
+      "input_features_shape": [
+        1,
+        80,
+        3000
+      ],
+      "decoder_prefix_ids": [
+        50257,
+        50362
+      ],
+      "max_new_tokens": 8,
+      "hf_generated_token_ids": [
+        357,
+        9509,
+        4565,
+        508,
+        418,
+        722,
+        8,
+        50256
+      ],
+      "atlas_generated_token_ids": [
+        357,
+        9509,
+        4565,
+        508,
+        418,
+        722,
+        8,
+        50256
+      ],
+      "hf_decoded_text": " (electronic whooshing)<|endoftext|>",
+      "atlas_decoded_text": " (electronic whooshing)<|endoftext|>",
+      "token_match_count": 8,
+      "token_exact_match_rate": 1.0,
+      "encoder_max_abs_diff": 0.0,
+      "decoder_logits_max_abs_diff": 0.0,
+      "pass_1e_5": true,
+      "hf_wall_s": 5.986,
+      "atlas_wall_s": 3.701,
+      "atlas_seam_live_demo": {
+        "toggle_off_max_abs_diff": 0.0,
+        "toggle_off_bit_exact": true,
+        "toggle_on_max_abs_diff": 0.38655662536621094,
+        "toggle_on_hooks_fired": [
+          "pre_norm",
+          "kv_cache",
+          "post_attn",
+          "mlp_or_moe_residual",
+          "pre_lm_head"
+        ],
+        "toggle_restored_off_max_abs_diff": 0.0,
+        "toggle_restored_bit_exact": true
+      }
+    },
+    "bge_small_en_real_embeddings": {
+      "demo": "demo_3_bge_small_en_real_embeddings",
+      "family": "bert",
+      "repo_id": "BAAI/bge-small-en-v1.5",
+      "snapshot_revision": "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a",
+      "dtype": "float32",
+      "device": "cpu",
+      "num_parameters": 33360512,
+      "sentences": [
+        "The Pythagorean theorem relates the three sides of a right triangle.",
+        "In Euclidean geometry, a right-angled triangle's hypotenuse squared equals the sum of the squares of its legs.",
+        "Sourdough bread fermentation relies on wild yeast and lactic acid bacteria."
+      ],
+      "last_hidden_state_max_abs_diff": 0.0,
+      "cls_embedding_max_abs_diff": 0.0,
+      "pooler_output_max_abs_diff": 0.0,
+      "hf_cosine_sim_s1_s2": 0.79669,
+      "hf_cosine_sim_s1_s3": 0.392374,
+      "atlas_cosine_sim_s1_s2": 0.79669,
+      "atlas_cosine_sim_s1_s3": 0.392374,
+      "cosine_sim_max_abs_diff": 0.0,
+      "ranking_preserved_s1_s2_gt_s1_s3": true,
+      "pass_1e_5": true,
+      "hf_wall_ms": 1253.472,
+      "atlas_wall_ms": 37.566,
+      "atlas_seam_live_demo": {
+        "toggle_off_max_abs_diff": 0.0,
+        "toggle_off_bit_exact": true,
+        "toggle_on_max_abs_diff": 0.07910424470901489,
+        "toggle_on_hooks_fired": [
+          "pre_norm",
+          "post_attn",
+          "mlp_or_moe_residual",
+          "pre_lm_head"
+        ],
+        "toggle_restored_off_max_abs_diff": 0.0,
+        "toggle_restored_bit_exact": true
+      }
+    },
+    "all_16_family_matrix": {
+      "demo": "demo_4_all_16_family_unified_matrix",
+      "dtype": "float32",
+      "device": "cpu",
+      "hook_class": "UnifiedProbeSeam (single AtlasSeam adapter across all 16 families)",
+      "autoregressive_steps": 8,
+      "families_passed": 16,
+      "families_total": 16,
+      "all_passed": true,
+      "per_family": {
+        "llama": {
+          "engine": "causal_lm",
+          "mode": "greedy_8tok_kv_cache",
+          "hf_token_ids": [
+            121,
+            41,
+            114,
+            139,
+            50,
+            139,
+            50,
+            139
+          ],
+          "atlas_token_ids": [
+            121,
+            41,
+            114,
+            139,
+            50,
+            139,
+            50,
+            139
+          ],
+          "token_exact_match": "8/8",
+          "max_abs_diff": 0.0,
+          "seam_toggle_off_diff": 0.0,
+          "seam_toggle_off_bit_exact": true,
+          "seam_toggle_on_diff": 0.5009310245513916,
+          "seam_hooks_fired": [
+            "pre_norm",
+            "post_rope",
+            "kv_cache",
+            "post_attn",
+            "mlp_or_moe_residual",
+            "pre_lm_head"
+          ],
+          "seam_restored_bit_exact": true,
+          "pass": true
+        },
+        "mistral": {
+          "engine": "causal_lm",
+          "mode": "greedy_8tok_kv_cache",
+          "hf_token_ids": [
+            46,
+            23,
+            127,
+            48,
+            144,
+            60,
+            48,
+            162
+          ],
+          "atlas_token_ids": [
+            46,
+            23,
+            127,
+            48,
+            144,
+            60,
+            48,
+            162
+          ],
+          "token_exact_match": "8/8",
+          "max_abs_diff": 8.940696716308594e-08,
+          "seam_toggle_off_diff": 0.0,
+          "seam_toggle_off_bit_exact": true,
+          "seam_toggle_on_diff": 0.6350279450416565,
+          "seam_hooks_fired": [
+            "pre_norm",
+            "post_rope",
+            "kv_cache",
+            "post_attn",
+            "mlp_or_moe_residual",
+            "pre_lm_head"
+          ],
+          "seam_restored_bit_exact": true,
+          "pass": true
+        },
+        "qwen2": {
+          "engine": "causal_lm",
+          "mode": "greedy_8tok_kv_cache",
+          "hf_token_ids": [
+            147,
+            38,
+            171,
+            58,
+            211,
+            147,
+            38,
+            171
+          ],
+          "atlas_token_ids": [
+            147,
+            38,
+            171,
+            58,
+            211,
+            147,
+            38,
+            171
+          ],
+          "token_exact_match": "8/8",
+          "max_abs_diff": 0.0,
+          "seam_toggle_off_diff": 0.0,
+          "seam_toggle_off_bit_exact": true,
+          "seam_toggle_on_diff": 0.6689642071723938,
+          "seam_hooks_fired": [
+            "pre_norm",
+            "post_rope",
+            "kv_cache",
+            "post_attn",
+            "mlp_or_moe_residual",
+            "pre_lm_head"
+          ],
+          "seam_restored_bit_exact": true,
+          "pass": true
+        },
+        "qwen3": {
+          "engine": "causal_lm",
+          "mode": "greedy_8tok_kv_cache",
+          "hf_token_ids": [
+            30,
+            110,
+            248,
+            12,
+            116,
+            231,
+            127,
+            174
+          ],
+          "atlas_token_ids": [
+            30,
+            110,
+            248,
+            12,
+            116,
+            231,
+            127,
+            174
+          ],
+          "token_exact_match": "8/8",
+          "max_abs_diff": 0.0,
+          "seam_toggle_off_diff": 0.0,
+          "seam_toggle_off_bit_exact": true,
+          "seam_toggle_on_diff": 0.5999537110328674,
+          "seam_hooks_fired": [
+            "pre_norm",
+            "post_rope",
+            "kv_cache",
+            "post_attn",
+            "mlp_or_moe_residual",
+            "pre_lm_head"
+          ],
+          "seam_restored_bit_exact": true,
+          "pass": true
+        },
+        "qwen3_moe": {
+          "engine": "causal_lm",
+          "mode": "greedy_8tok_kv_cache",
+          "hf_token_ids": [
+            193,
+            80,
+            80,
+            193,
+            162,
+            96,
+            22,
+            72
+          ],
+          "atlas_token_ids": [
+            193,
+            80,
+            80,
+            193,
+            162,
+            96,
+            22,
+            72
+          ],
+          "token_exact_match": "8/8",
+          "max_abs_diff": 2.9802322387695312e-08,
+          "seam_toggle_off_diff": 0.0,
+          "seam_toggle_off_bit_exact": true,
+          "seam_toggle_on_diff": 0.6436351537704468,
+          "seam_hooks_fired": [
+            "pre_norm",
+            "post_rope",
+            "kv_cache",
+            "post_attn",
+            "mlp_or_moe_residual",
+            "pre_lm_head"
+          ],
+          "seam_restored_bit_exact": true,
+          "pass": true
+        },
+        "mixtral": {
+          "engine": "causal_lm",
+          "mode": "greedy_8tok_kv_cache",
+          "hf_token_ids": [
+            123,
+            130,
+            146,
+            5,
+            147,
+            220,
+            224,
+            130
+          ],
+          "atlas_token_ids": [
+            123,
+            130,
+            146,
+            5,
+            147,
+            220,
+            224,
+            130
+          ],
+          "token_exact_match": "8/8",
+          "max_abs_diff": 8.940696716308594e-08,
+          "seam_toggle_off_diff": 0.0,
+          "seam_toggle_off_bit_exact": true,
+          "seam_toggle_on_diff": 0.7183510065078735,
+          "seam_hooks_fired": [
+            "pre_norm",
+            "post_rope",
+            "kv_cache",
+            "post_attn",
+            "mlp_or_moe_residual",
+            "pre_lm_head"
+          ],
+          "seam_restored_bit_exact": true,
+          "pass": true
+        },
+        "gemma2": {
+          "engine": "causal_lm",
+          "mode": "greedy_8tok_kv_cache",
+          "hf_token_ids": [
+            199,
+            158,
+            158,
+            158,
+            17,
+            199,
+            12,
+            190
+          ],
+          "atlas_token_ids": [
+            199,
+            158,
+            158,
+            158,
+            17,
+            199,
+            12,
+            190
+          ],
+          "token_exact_match": "8/8",
+          "max_abs_diff": 1.6391277313232422e-07,
+          "seam_toggle_off_diff": 0.0,
+          "seam_toggle_off_bit_exact": true,
+          "seam_toggle_on_diff": 0.6581251621246338,
+          "seam_hooks_fired": [
+            "pre_norm",
+            "post_rope",
+            "kv_cache",
+            "post_attn",
+            "mlp_or_moe_residual",
+            "pre_lm_head"
+          ],
+          "seam_restored_bit_exact": true,
+          "pass": true
+        },
+        "phi3": {
+          "engine": "causal_lm",
+          "mode": "greedy_8tok_kv_cache",
+          "hf_token_ids": [
+            219,
+            94,
+            110,
+            248,
+            122,
+            112,
+            143,
+            219
+          ],
+          "atlas_token_ids": [
+            219,
+            94,
+            110,
+            248,
+            122,
+            112,
+            143,
+            219
+          ],
+          "token_exact_match": "8/8",
+          "max_abs_diff": 0.0,
+          "seam_toggle_off_diff": 0.0,
+          "seam_toggle_off_bit_exact": true,
+          "seam_toggle_on_diff": 0.7742326855659485,
+          "seam_hooks_fired": [
+            "pre_norm",
+            "post_rope",
+            "kv_cache",
+            "post_attn",
+            "mlp_or_moe_residual",
+            "pre_lm_head"
+          ],
+          "seam_restored_bit_exact": true,
+          "pass": true
+        },
+        "deepseek_v3": {
+          "engine": "causal_lm",
+          "mode": "greedy_8tok_kv_cache",
+          "hf_token_ids": [
+            150,
+            182,
+            30,
+            159,
+            194,
+            76,
+            224,
+            36
+          ],
+          "atlas_token_ids": [
+            150,
+            182,
+            30,
+            159,
+            194,
+            76,
+            224,
+            36
+          ],
+          "token_exact_match": "8/8",
+          "max_abs_diff": 0.0,
+          "seam_toggle_off_diff": 0.0,
+          "seam_toggle_off_bit_exact": true,
+          "seam_toggle_on_diff": 0.7522528171539307,
+          "seam_hooks_fired": [
+            "pre_norm",
+            "post_rope",
+            "kv_cache",
+            "post_attn",
+            "mlp_or_moe_residual",
+            "pre_lm_head"
+          ],
+          "seam_restored_bit_exact": true,
+          "pass": true
+        },
+        "gpt2": {
+          "engine": "causal_lm",
+          "mode": "greedy_8tok_kv_cache",
+          "hf_token_ids": [
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70
+          ],
+          "atlas_token_ids": [
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70,
+            70
+          ],
+          "token_exact_match": "8/8",
+          "max_abs_diff": 0.0,
+          "seam_toggle_off_diff": 0.0,
+          "seam_toggle_off_bit_exact": true,
+          "seam_toggle_on_diff": 0.025707140564918518,
+          "seam_hooks_fired": [
+            "pre_norm",
+            "kv_cache",
+            "post_attn",
+            "mlp_or_moe_residual",
+            "pre_lm_head"
+          ],
+          "seam_restored_bit_exact": true,
+          "pass": true
+        },
+        "gpt_neox": {
+          "engine": "causal_lm",
+          "mode": "greedy_8tok_kv_cache",
+          "hf_token_ids": [
+            215,
+            52,
+            54,
+            240,
+            220,
+            197,
+            248,
+            231
+          ],
+          "atlas_token_ids": [
+            215,
+            52,
+            54,
+            240,
+            220,
+            197,
+            248,
+            231
+          ],
+          "token_exact_match": "8/8",
+          "max_abs_diff": 0.0,
+          "seam_toggle_off_diff": 0.0,
+          "seam_toggle_off_bit_exact": true,
+          "seam_toggle_on_diff": 0.04056704044342041,
+          "seam_hooks_fired": [
+            "pre_norm",
+            "post_rope",
+            "kv_cache",
+            "post_attn",
+            "mlp_or_moe_residual",
+            "pre_lm_head"
+          ],
+          "seam_restored_bit_exact": true,
+          "pass": true
+        },
+        "bert": {
+          "engine": "encoder",
+          "mode": "encoder_forward_parity",
+          "max_abs_diff": 0.0,
+          "seam_toggle_off_diff": 0.0,
+          "seam_toggle_off_bit_exact": true,
+          "seam_toggle_on_diff": 0.010523796081542969,
+          "seam_hooks_fired": [
+            "pre_norm",
+            "post_attn",
+            "mlp_or_moe_residual",
+            "pre_lm_head"
+          ],
+          "seam_restored_bit_exact": true,
+          "pass": true
+        },
+        "roberta": {
+          "engine": "encoder",
+          "mode": "encoder_forward_parity",
+          "max_abs_diff": 0.0,
+          "seam_toggle_off_diff": 0.0,
+          "seam_toggle_off_bit_exact": true,
+          "seam_toggle_on_diff": 0.011036217212677002,
+          "seam_hooks_fired": [
+            "pre_norm",
+            "post_attn",
+            "mlp_or_moe_residual",
+            "pre_lm_head"
+          ],
+          "seam_restored_bit_exact": true,
+          "pass": true
+        },
+        "whisper": {
+          "engine": "whisper",
+          "mode": "greedy_8tok_enc_dec_kv_cache",
+          "hf_token_ids": [
+            72,
+            72,
+            72,
+            72,
+            72,
+            72,
+            72,
+            72
+          ],
+          "atlas_token_ids": [
+            72,
+            72,
+            72,
+            72,
+            72,
+            72,
+            72,
+            72
+          ],
+          "token_exact_match": "8/8",
+          "max_abs_diff": 0.0,
+          "seam_toggle_off_diff": 0.0,
+          "seam_toggle_off_bit_exact": true,
+          "seam_toggle_on_diff": 0.021906748414039612,
+          "seam_hooks_fired": [
+            "pre_norm",
+            "post_attn",
+            "mlp_or_moe_residual",
+            "kv_cache",
+            "pre_lm_head"
+          ],
+          "seam_restored_bit_exact": true,
+          "pass": true
+        },
+        "clip": {
+          "engine": "vision_encoder",
+          "mode": "vision_forward_parity",
+          "max_abs_diff": 0.0,
+          "seam_toggle_off_diff": 0.0,
+          "seam_toggle_off_bit_exact": true,
+          "seam_toggle_on_diff": 0.07000041007995605,
+          "seam_hooks_fired": [
+            "pre_norm",
+            "post_attn",
+            "mlp_or_moe_residual",
+            "pre_lm_head"
+          ],
+          "seam_restored_bit_exact": true,
+          "pass": true
+        },
+        "siglip": {
+          "engine": "vision_encoder",
+          "mode": "vision_forward_parity",
+          "max_abs_diff": 3.5762786865234375e-07,
+          "seam_toggle_off_diff": 0.0,
+          "seam_toggle_off_bit_exact": true,
+          "seam_toggle_on_diff": 0.010001182556152344,
+          "seam_hooks_fired": [
+            "pre_norm",
+            "post_attn",
+            "mlp_or_moe_residual",
+            "pre_lm_head"
+          ],
+          "seam_restored_bit_exact": true,
+          "pass": true
+        }
+      }
+    }
+  },
+  "scope_and_limitations": [
+    "Demo 1 (Qwen/Qwen3-4B) runs in bfloat16 on CPU across 16 greedy tokens; bf16 accumulation order can introduce small floating-point ULP differences relative to fp32.",
+    "Demo 2 (openai/whisper-small.en) runs on an explicitly synthetic deterministic 16 kHz formant waveform (not a human speech recording) to verify encoder-decoder parity without bundling external audio files.",
+    "Demo 4 (all 16 families) uses tiny deterministic fp32 checkpoints to prove unified multi-token greedy generation and single-class AtlasSeam attachment across every registered family.",
+    "Real weights are loaded read-only from the local Hugging Face cache via HF_HUB_CACHE / ~/.cache/huggingface/hub and are never copied into this repository."
+  ]
+}

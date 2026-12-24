@@ -1,9 +1,14 @@
-"""Measure t=0 vs t=2 LOC, cold-import, RSS, and live fp32 HF parity receipts."""
+"""Measure t=0 vs t=2 LOC, AST duplicate count, hardware metadata, cold-import, RSS, and live fp32 HF parity receipts."""
 
 from __future__ import annotations
 
+import ast
+import collections
+import hashlib
 import json
+import os
 import pathlib
+import platform
 import statistics
 import subprocess
 import sys
@@ -11,7 +16,146 @@ import time
 from typing import Any
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(REPO_ROOT))
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+
+class _AlphaNormalizer(ast.NodeTransformer):
+    """Deterministically alpha-rename local identifiers for structural duplicate checks."""
+
+    _BUILTINS = frozenset(
+        {
+            "self", "cls", "None", "True", "False", "len", "range", "isinstance",
+            "int", "float", "str", "bool", "list", "dict", "tuple", "set", "super",
+            "type", "zip", "enumerate", "min", "max", "sum", "abs",
+        }
+    )
+    _ROOTS = frozenset({"torch", "nn", "F", "math", "os", "sys", "json", "warnings", "logger"})
+
+    def __init__(self) -> None:
+        self._map: dict[str, str] = {}
+
+    def _slot(self, name: str) -> str:
+        if name in self._BUILTINS:
+            return name
+        if name not in self._map:
+            self._map[name] = f"v{len(self._map)}"
+        return self._map[name]
+
+    def visit_arg(self, node: ast.arg) -> ast.AST:
+        node.arg = self._slot(node.arg)
+        node.annotation = None
+        return node
+
+    def visit_Name(self, node: ast.Name) -> ast.AST:
+        if isinstance(node.ctx, (ast.Store, ast.Load, ast.Del)):
+            if node.id and not node.id[0].isupper() and node.id not in self._ROOTS:
+                node.id = self._slot(node.id)
+        return node
+
+
+def _strip_docstrings(tree: ast.AST) -> ast.AST:
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):
+            if (
+                node.body
+                and isinstance(node.body[0], ast.Expr)
+                and isinstance(node.body[0].value, ast.Constant)
+                and isinstance(node.body[0].value.value, str)
+            ):
+                node.body = node.body[1:] or [ast.Pass()]
+    return tree
+
+
+def _ast_sieve_stats(root: pathlib.Path, min_ast_nodes: int = 25) -> dict[str, Any]:
+    """Measure py_files, raw_loc (count('\\n')+1), copied_from_markers, and exact/alpha dup counts."""
+    files = sorted(p for p in root.rglob("*.py") if "__pycache__" not in p.parts and p.is_file())
+    raw_loc = 0
+    copied_from_markers = 0
+    nontrivial_funcs = 0
+    exact_counts: collections.Counter[str] = collections.Counter()
+    alpha_counts: collections.Counter[str] = collections.Counter()
+
+    for f in files:
+        raw_bytes = f.read_bytes()
+        raw_loc += raw_bytes.count(b"\n") + 1
+        src = raw_bytes.decode("utf-8", errors="ignore")
+        copied_from_markers += src.count("# Copied from ")
+        tree = _strip_docstrings(ast.parse(src, filename=str(f)))
+        for node in ast.walk(tree):
+            if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                continue
+            if sum(1 for _ in ast.walk(node)) < min_ast_nodes:
+                continue
+            nontrivial_funcs += 1
+            clone = ast.FunctionDef(
+                name="_",
+                args=node.args,
+                body=node.body,
+                decorator_list=node.decorator_list,
+                returns=node.returns,
+                type_params=getattr(node, "type_params", []),
+            )
+            eh = hashlib.sha256(ast.dump(clone, include_attributes=False).encode("utf-8")).hexdigest()[:16]
+            exact_counts[eh] += 1
+
+            alpha_tree = ast.parse(ast.unparse(node))
+            fn = alpha_tree.body[0]
+            assert isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef))
+            fn.name = "_"
+            fn.returns = None
+            norm = _AlphaNormalizer().visit(fn)
+            ah = hashlib.sha256(ast.dump(norm, include_attributes=False).encode("utf-8")).hexdigest()[:16]
+            alpha_counts[ah] += 1
+
+    return {
+        "py_files": len(files),
+        "raw_loc": raw_loc,
+        "copied_from_markers": copied_from_markers,
+        "nontrivial_funcs": nontrivial_funcs,
+        "exact_dup_functions": nontrivial_funcs - len(exact_counts),
+        "alpha_dup_functions": nontrivial_funcs - len(alpha_counts),
+        "loc_counter_convention": "bytes.count(b'\\n') + 1",
+    }
+
+
+def _collect_hardware_info() -> dict[str, Any]:
+    """Collect host CPU model/SKU, core counts, OS, and RAM without leaking user paths."""
+    cpu_model = platform.processor() or "unknown"
+    physical_cores: int | None = None
+    cpuinfo = pathlib.Path("/proc/cpuinfo")
+    if cpuinfo.is_file():
+        core_pairs: set[tuple[str, str]] = set()
+        phys_id = "0"
+        for line in cpuinfo.read_text(encoding="utf-8", errors="ignore").splitlines():
+            if line.startswith("model name") and ":" in line:
+                cpu_model = line.split(":", 1)[1].strip()
+            elif line.startswith("physical id") and ":" in line:
+                phys_id = line.split(":", 1)[1].strip()
+            elif line.startswith("core id") and ":" in line:
+                core_pairs.add((phys_id, line.split(":", 1)[1].strip()))
+        if core_pairs:
+            physical_cores = len(core_pairs)
+
+    ram_gib: float | None = None
+    meminfo = pathlib.Path("/proc/meminfo")
+    if meminfo.is_file():
+        for line in meminfo.read_text(encoding="utf-8", errors="ignore").splitlines():
+            if line.startswith("MemTotal:"):
+                kb = int(line.split()[1])
+                ram_gib = round(kb / (1024.0 * 1024.0), 2)
+                break
+
+    return {
+        "cpu_model": cpu_model,
+        "architecture": platform.machine(),
+        "physical_cores": physical_cores,
+        "logical_cores": os.cpu_count(),
+        "host_ram_gib": ram_gib,
+        "os": platform.platform(),
+        "python_version": platform.python_version(),
+        "parity_execution_device": "cpu",
+    }
 
 
 def _measure_cold_import(import_stmt: str, runs: int = 5) -> dict[str, Any]:
@@ -45,12 +189,6 @@ def _measure_cold_import(import_stmt: str, runs: int = 5) -> dict[str, Any]:
     }
 
 
-def _count_py_loc(root: pathlib.Path) -> dict[str, int]:
-    files = sorted(p for p in root.rglob("*.py") if "__pycache__" not in p.parts)
-    loc = sum(len(p.read_text(encoding="utf-8").splitlines()) for p in files)
-    return {"py_files": len(files), "raw_loc": loc}
-
-
 def _measure_parity() -> dict[str, Any]:
     import torch
 
@@ -73,7 +211,6 @@ def _measure_parity() -> dict[str, Any]:
         atlas_model = from_hf_model(hf_model)
         with torch.no_grad():
             if kind == "causal_lm":
-                # Warmup once, then measure 5 runs
                 _ = hf_model(input_ids=input_ids, use_cache=False)
                 _ = atlas_model(input_ids=input_ids, use_cache=False)
 
@@ -232,9 +369,11 @@ def _measure_parity() -> dict[str, Any]:
 
 
 def main() -> None:
-    pkg_stats = _count_py_loc(REPO_ROOT / "atlas_transformers")
-    all_py_stats = _count_py_loc(REPO_ROOT)
-    reg_lines = len((REPO_ROOT / "atlas_transformers" / "specs" / "registry.json").read_text(encoding="utf-8").splitlines())
+    pkg_stats = _ast_sieve_stats(REPO_ROOT / "atlas_transformers")
+    all_py_stats = _ast_sieve_stats(REPO_ROOT)
+    reg_bytes = (REPO_ROOT / "atlas_transformers" / "specs" / "registry.json").read_bytes()
+    reg_lines = reg_bytes.count(b"\n") + 1
+    hardware = _collect_hardware_info()
 
     imp_pkg_only = _measure_cold_import("import atlas_transformers", runs=5)
     imp_with_torch = _measure_cold_import("import atlas_transformers, torch", runs=5)
@@ -252,6 +391,7 @@ def main() -> None:
         "schema": "atlas_transformers_parity_and_delta_receipt/v1",
         "certifies_zero_unknowns": False,
         "zero_pickle": True,
+        "hardware": hardware,
         "reference_oracle": {
             "package": "transformers",
             "version": transformers.__version__,
@@ -262,6 +402,7 @@ def main() -> None:
             "version": "4.57.3",
             "py_files": t0_py_files,
             "raw_loc": t0_raw_loc,
+            "loc_counter_convention": "bytes.count(b'\\n') + 1",
             "copied_from_markers": 2962,
             "exact_dup_functions": 9527,
             "cold_import_ms_median": t0_import_ms,
@@ -272,6 +413,11 @@ def main() -> None:
             "version": "0.1.0",
             "package_py_files": pkg_stats["py_files"],
             "package_raw_loc": pkg_stats["raw_loc"],
+            "loc_counter_convention": pkg_stats["loc_counter_convention"],
+            "copied_from_markers": pkg_stats["copied_from_markers"],
+            "t2_exact_dup_functions": pkg_stats["exact_dup_functions"],
+            "t2_alpha_dup_functions": pkg_stats["alpha_dup_functions"],
+            "package_nontrivial_funcs": pkg_stats["nontrivial_funcs"],
             "registry_json_lines": reg_lines,
             "repo_total_py_files": all_py_stats["py_files"],
             "repo_total_py_loc": all_py_stats["raw_loc"],
@@ -288,7 +434,7 @@ def main() -> None:
         },
         "parity": parity,
         "scope_and_limitations": [
-            "Differential fp32 parity is verified on tiny random-init CPU checkpoints (hidden_size=64, 2 layers, 4 heads, vocab=256) against transformers 4.57.3; production 7B-671B weight downloads, bf16/fp8 quantized kernels, and multi-GPU tensor-parallel collectives are not measured in this receipt.",
+            "Differential fp32 parity in this receipt is measured on tiny random-init CPU checkpoints (hidden_size=64, 2 layers, 4 heads, vocab=256) against transformers 4.57.3; see evidence/live_family_demos.json for live pretrained Qwen/Qwen3-4B (bf16), openai/whisper-small.en (fp32), and BAAI/bge-small-en-v1.5 (fp32) checks. Larger 7B-671B weights, fp8/int4 kernels, and multi-GPU tensor-parallel collectives remain unmeasured here.",
             "Only the 16 Phase-1 families listed in verified_families are implemented and verified; other Hugging Face model_types are explicitly out of scope and raise KeyError.",
             "vLLM PagedAttention and SGLang RadixAttention adapters are verified via stub contracts; live vLLM/SGLang runtime integration requires those optional packages installed.",
             "Training autograd, tokenization, generation beam-search heuristics, and Hub network downloading are intentionally omitted from this inference core.",
@@ -298,8 +444,13 @@ def main() -> None:
     out_path = REPO_ROOT / "evidence" / "parity_and_delta_receipt.json"
     out_path.write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
     print(f"Wrote {out_path}")
+    print(f"Hardware: {hardware['cpu_model']} ({hardware['physical_cores']}C/{hardware['logical_cores']}T, {hardware['host_ram_gib']} GiB RAM)")
     print(f"Verified families: {parity['verified_count']}/{parity['attempted_count']}")
-    print(f"Package LOC: {pkg_stats['raw_loc']} ({pkg_stats['py_files']} py files) -> {receipt['deltas_t0_to_t2']['package_loc_reduction_x']}x LOC reduction")
+    print(
+        f"Package LOC: {pkg_stats['raw_loc']} ({pkg_stats['py_files']} py files), "
+        f"exact_dups={pkg_stats['exact_dup_functions']}, alpha_dups={pkg_stats['alpha_dup_functions']} -> "
+        f"{receipt['deltas_t0_to_t2']['package_loc_reduction_x']}x LOC reduction"
+    )
     print(f"Cold import pkg-only: {imp_pkg_only['median_ms']} ms ({imp_pkg_only['peak_rss_mb']} MB RSS)")
     print(f"Cold import + torch:  {imp_with_torch['median_ms']} ms ({imp_with_torch['peak_rss_mb']} MB RSS)")
     print(f"Toggle-OFF max_abs_diff: {parity['atlas_seam']['toggle_off_max_abs_diff']}")

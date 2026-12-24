@@ -2,6 +2,16 @@
   "schema": "atlas_transformers_parity_and_delta_receipt/v1",
   "certifies_zero_unknowns": false,
   "zero_pickle": true,
+  "hardware": {
+    "cpu_model": "AMD Ryzen 9 5900XT 16-Core Processor",
+    "architecture": "x86_64",
+    "physical_cores": 16,
+    "logical_cores": 32,
+    "host_ram_gib": 62.69,
+    "os": "Linux-6.8.0-149-generic-x86_64-with-glibc2.39",
+    "python_version": "3.12.3",
+    "parity_execution_device": "cpu"
+  },
   "reference_oracle": {
     "package": "transformers",
     "version": "4.57.3",
@@ -12,6 +22,7 @@
     "version": "4.57.3",
     "py_files": 2214,
     "raw_loc": 1167869,
+    "loc_counter_convention": "bytes.count(b'\\n') + 1",
     "copied_from_markers": 2962,
     "exact_dup_functions": 9527,
     "cold_import_ms_median": 1839.04,
@@ -20,42 +31,47 @@
   "t2_atlas_transformers": {
     "package": "atlas_transformers",
     "version": "0.1.0",
-    "package_py_files": 10,
-    "package_raw_loc": 2217,
-    "registry_json_lines": 370,
-    "repo_total_py_files": 13,
-    "repo_total_py_loc": 3149,
+    "package_py_files": 11,
+    "package_raw_loc": 2237,
+    "loc_counter_convention": "bytes.count(b'\\n') + 1",
+    "copied_from_markers": 0,
+    "t2_exact_dup_functions": 0,
+    "t2_alpha_dup_functions": 0,
+    "package_nontrivial_funcs": 67,
+    "registry_json_lines": 371,
+    "repo_total_py_files": 15,
+    "repo_total_py_loc": 4165,
     "cold_import_package_only": {
       "import_stmt": "import atlas_transformers",
       "runs_ms": [
-        10.161,
-        10.685,
-        10.259,
-        9.888,
-        9.891
+        10.118,
+        10.456,
+        10.642,
+        10.184,
+        9.915
       ],
-      "median_ms": 10.161,
-      "peak_rss_mb": 14.5
+      "median_ms": 10.184,
+      "peak_rss_mb": 24.69
     },
     "cold_import_with_torch": {
       "import_stmt": "import atlas_transformers, torch",
       "runs_ms": [
-        954.526,
-        956.002,
-        991.045,
-        985.772,
-        966.108
+        1644.737,
+        996.381,
+        976.063,
+        975.758,
+        963.464
       ],
-      "median_ms": 966.108,
-      "peak_rss_mb": 445.68
+      "median_ms": 976.063,
+      "peak_rss_mb": 445.39
     }
   },
   "deltas_t0_to_t2": {
-    "package_loc_reduction_x": 526.78,
-    "package_file_reduction_x": 221.4,
-    "cold_import_speedup_pkg_only_x": 180.99,
-    "cold_import_speedup_with_torch_x": 1.9,
-    "peak_rss_reduction_pkg_only_x": 32.14,
+    "package_loc_reduction_x": 522.07,
+    "package_file_reduction_x": 201.27,
+    "cold_import_speedup_pkg_only_x": 180.58,
+    "cold_import_speedup_with_torch_x": 1.88,
+    "peak_rss_reduction_pkg_only_x": 18.87,
     "peak_rss_reduction_with_torch_x": 1.05
   },
   "parity": {
@@ -86,8 +102,8 @@
         "dtype": "float32",
         "max_abs_diff": 0.0,
         "kv_cache_max_abs_diff": 1.7881393432617188e-07,
-        "hf_forward_ms": 4.289,
-        "atlas_forward_ms": 0.808,
+        "hf_forward_ms": 3.986,
+        "atlas_forward_ms": 0.811,
         "pass_1e_5": true
       },
       "mistral": {
@@ -95,8 +111,8 @@
         "dtype": "float32",
         "max_abs_diff": 0.0,
         "kv_cache_max_abs_diff": 2.086162567138672e-07,
-        "hf_forward_ms": 4.156,
-        "atlas_forward_ms": 0.859,
+        "hf_forward_ms": 3.915,
+        "atlas_forward_ms": 0.822,
         "pass_1e_5": true
       },
       "qwen2": {
@@ -104,8 +120,8 @@
         "dtype": "float32",
         "max_abs_diff": 0.0,
         "kv_cache_max_abs_diff": 1.4901161193847656e-07,
-        "hf_forward_ms": 4.162,
-        "atlas_forward_ms": 0.78,
+        "hf_forward_ms": 3.946,
+        "atlas_forward_ms": 0.811,
         "pass_1e_5": true
       },
       "qwen3": {
@@ -113,8 +129,8 @@
         "dtype": "float32",
         "max_abs_diff": 0.0,
         "kv_cache_max_abs_diff": 1.7881393432617188e-07,
-        "hf_forward_ms": 4.212,
-        "atlas_forward_ms": 0.908,
+        "hf_forward_ms": 4.122,
+        "atlas_forward_ms": 0.912,
         "pass_1e_5": true
       },
       "qwen3_moe": {
@@ -122,8 +138,8 @@
         "dtype": "float32",
         "max_abs_diff": 1.1920928955078125e-07,
         "kv_cache_max_abs_diff": 1.7881393432617188e-07,
-        "hf_forward_ms": 5.372,
-        "atlas_forward_ms": 1.519,
+        "hf_forward_ms": 5.075,
+        "atlas_forward_ms": 1.65,
         "pass_1e_5": true
       },
       "mixtral": {
@@ -131,8 +147,8 @@
         "dtype": "float32",
         "max_abs_diff": 1.4901161193847656e-07,
         "kv_cache_max_abs_diff": 1.7881393432617188e-07,
-        "hf_forward_ms": 5.06,
-        "atlas_forward_ms": 1.436,
+        "hf_forward_ms": 5.191,
+        "atlas_forward_ms": 1.61,
         "pass_1e_5": true
       },
       "gemma2": {
@@ -140,8 +156,8 @@
         "dtype": "float32",
         "max_abs_diff": 3.8743019104003906e-07,
         "kv_cache_max_abs_diff": 2.980232238769531e-07,
-        "hf_forward_ms": 7.237,
-        "atlas_forward_ms": 1.064,
+        "hf_forward_ms": 7.312,
+        "atlas_forward_ms": 1.129,
         "pass_1e_5": true
       },
       "phi3": {
@@ -149,8 +165,8 @@
         "dtype": "float32",
         "max_abs_diff": 0.0,
         "kv_cache_max_abs_diff": 1.7881393432617188e-07,
-        "hf_forward_ms": 4.182,
-        "atlas_forward_ms": 0.761,
+        "hf_forward_ms": 3.941,
+        "atlas_forward_ms": 0.811,
         "pass_1e_5": true
       },
       "deepseek_v3": {
@@ -158,8 +174,8 @@
         "dtype": "float32",
         "max_abs_diff": 0.0,
         "kv_cache_max_abs_diff": 2.384185791015625e-07,
-        "hf_forward_ms": 4.784,
-        "atlas_forward_ms": 1.423,
+        "hf_forward_ms": 4.916,
+        "atlas_forward_ms": 1.552,
         "pass_1e_5": true
       },
       "gpt2": {
@@ -167,8 +183,8 @@
         "dtype": "float32",
         "max_abs_diff": 0.0,
         "kv_cache_max_abs_diff": 1.7881393432617188e-07,
-        "hf_forward_ms": 3.734,
-        "atlas_forward_ms": 0.511,
+        "hf_forward_ms": 3.87,
+        "atlas_forward_ms": 0.56,
         "pass_1e_5": true
       },
       "gpt_neox": {
@@ -176,8 +192,8 @@
         "dtype": "float32",
         "max_abs_diff": 0.0,
         "kv_cache_max_abs_diff": 2.2351741790771484e-07,
-        "hf_forward_ms": 3.776,
-        "atlas_forward_ms": 0.645,
+        "hf_forward_ms": 3.851,
+        "atlas_forward_ms": 0.693,
         "pass_1e_5": true
       },
       "bert": {
@@ -185,8 +201,8 @@
         "dtype": "float32",
         "max_abs_diff": 0.0,
         "pooler_max_abs_diff": 0.0,
-        "hf_forward_ms": 0.666,
-        "atlas_forward_ms": 0.44,
+        "hf_forward_ms": 0.693,
+        "atlas_forward_ms": 0.485,
         "pass_1e_5": true
       },
       "roberta": {
@@ -194,8 +210,8 @@
         "dtype": "float32",
         "max_abs_diff": 0.0,
         "pooler_max_abs_diff": 0.0,
-        "hf_forward_ms": 0.704,
-        "atlas_forward_ms": 0.459,
+        "hf_forward_ms": 0.745,
+        "atlas_forward_ms": 0.482,
         "pass_1e_5": true
       },
       "whisper": {
@@ -204,8 +220,8 @@
         "max_abs_diff": 0.0,
         "encoder_max_abs_diff": 0.0,
         "kv_cache_max_abs_diff": 1.6391277313232422e-07,
-        "hf_forward_ms": 4.993,
-        "atlas_forward_ms": 1.203,
+        "hf_forward_ms": 5.174,
+        "atlas_forward_ms": 1.382,
         "pass_1e_5": true
       },
       "clip": {
@@ -213,8 +229,8 @@
         "dtype": "float32",
         "max_abs_diff": 0.0,
         "pooler_max_abs_diff": 0.0,
-        "hf_forward_ms": 0.604,
-        "atlas_forward_ms": 0.47,
+        "hf_forward_ms": 0.635,
+        "atlas_forward_ms": 0.516,
         "pass_1e_5": true
       },
       "siglip": {
@@ -222,8 +238,8 @@
         "dtype": "float32",
         "max_abs_diff": 0.0,
         "pooler_max_abs_diff": 6.556510925292969e-07,
-        "hf_forward_ms": 0.815,
-        "atlas_forward_ms": 0.59,
+        "hf_forward_ms": 0.841,
+        "atlas_forward_ms": 0.621,
         "pass_1e_5": true
       }
     },
@@ -245,7 +261,7 @@
     }
   },
   "scope_and_limitations": [
-    "Differential fp32 parity is verified on tiny random-init CPU checkpoints (hidden_size=64, 2 layers, 4 heads, vocab=256) against transformers 4.57.3; production 7B-671B weight downloads, bf16/fp8 quantized kernels, and multi-GPU tensor-parallel collectives are not measured in this receipt.",
+    "Differential fp32 parity in this receipt is measured on tiny random-init CPU checkpoints (hidden_size=64, 2 layers, 4 heads, vocab=256) against transformers 4.57.3; see evidence/live_family_demos.json for live pretrained Qwen/Qwen3-4B (bf16), openai/whisper-small.en (fp32), and BAAI/bge-small-en-v1.5 (fp32) checks. Larger 7B-671B weights, fp8/int4 kernels, and multi-GPU tensor-parallel collectives remain unmeasured here.",
     "Only the 16 Phase-1 families listed in verified_families are implemented and verified; other Hugging Face model_types are explicitly out of scope and raise KeyError.",
     "vLLM PagedAttention and SGLang RadixAttention adapters are verified via stub contracts; live vLLM/SGLang runtime integration requires those optional packages installed.",
     "Training autograd, tokenization, generation beam-search heuristics, and Hub network downloading are intentionally omitted from this inference core."

@@ -68,7 +68,34 @@ def _yarn_mscale(scale: float, mscale: float = 1.0) -> float:
     return 0.1 * mscale * math.log(scale) + 1.0
 
 
-class AtomicCausalLM:
+class _AtomicEngineBase:
+    """Shared base providing unified AtlasSeam dispatch and callable forward."""
+
+    family: str
+    seam: AtlasSeam | None
+
+    def _seam_apply(
+        self,
+        hook_point: str,
+        value: Any,
+        layer_idx: int | None = None,
+        extra: dict[str, Any] | None = None,
+    ) -> Any:
+        if self.seam is not None and self.seam.enabled:
+            return self.seam.apply(
+                hook_point,
+                value,
+                family=self.family,
+                layer_idx=layer_idx,
+                extra=extra,
+            )
+        return value
+
+    def __call__(self, *args: Any, **kwargs: Any) -> ModelOutput:
+        return self.forward(*args, **kwargs)  # type: ignore[attr-defined]
+
+
+class AtomicCausalLM(_AtomicEngineBase):
     """Single data-driven causal LM engine spanning all decoder families in registry.json."""
 
     def __init__(
@@ -124,11 +151,6 @@ class AtomicCausalLM:
                 rope_scaling=rope_scaling,
                 max_position_embeddings=max_pos,
             )
-
-    def _seam_apply(self, hook_point: str, value: Any, layer_idx: int | None = None, extra: dict[str, Any] | None = None) -> Any:
-        if self.seam is not None and self.seam.enabled:
-            return self.seam.apply(hook_point, value, family=self.family, layer_idx=layer_idx, extra=extra)
-        return value
 
     def _sliding_window_for_layer(self, layer_idx: int) -> int | None:
         sw = self.config.get("sliding_window")
@@ -524,11 +546,8 @@ class AtomicCausalLM:
             past_key_values=kv_cache if use_cache else None,
         )
 
-    def __call__(self, *args: Any, **kwargs: Any) -> ModelOutput:
-        return self.forward(*args, **kwargs)
 
-
-class AtomicEncoder:
+class AtomicEncoder(_AtomicEngineBase):
     """Unified bidirectional Transformer encoder engine for BERT and RoBERTa."""
 
     def __init__(
@@ -555,11 +574,6 @@ class AtomicEncoder:
         self.eps = float(config.get("layer_norm_eps", self.spec.get("norm_eps_default", 1e-12)))
         self.mlp_act = str(config.get("hidden_act", self.spec.get("mlp_act_default", "gelu")))
         self.pad_token_id = int(config.get("pad_token_id", 1 if self.spec.get("roberta_position_ids") else 0))
-
-    def _seam_apply(self, hook_point: str, value: Any, layer_idx: int | None = None) -> Any:
-        if self.seam is not None and self.seam.enabled:
-            return self.seam.apply(hook_point, value, family=self.family, layer_idx=layer_idx)
-        return value
 
     @torch.no_grad()
     def forward(
@@ -657,11 +671,8 @@ class AtomicEncoder:
             )
         return ModelOutput(last_hidden_state=hidden_states, pooler_output=pooler_output)
 
-    def __call__(self, *args: Any, **kwargs: Any) -> ModelOutput:
-        return self.forward(*args, **kwargs)
 
-
-class AtomicVisionEncoder:
+class AtomicVisionEncoder(_AtomicEngineBase):
     """Unified Vision Transformer engine for CLIP Vision and SigLIP Vision."""
 
     def __init__(
@@ -688,11 +699,6 @@ class AtomicVisionEncoder:
         self.patch_size = int(config["patch_size"])
         self.eps = float(config.get("layer_norm_eps", self.spec.get("norm_eps_default", 1e-5)))
         self.mlp_act = str(config.get("hidden_act", self.spec.get("mlp_act_default", "quick_gelu")))
-
-    def _seam_apply(self, hook_point: str, value: Any, layer_idx: int | None = None) -> Any:
-        if self.seam is not None and self.seam.enabled:
-            return self.seam.apply(hook_point, value, family=self.family, layer_idx=layer_idx)
-        return value
 
     @torch.no_grad()
     def forward(self, pixel_values: torch.Tensor) -> ModelOutput:
@@ -807,11 +813,8 @@ class AtomicVisionEncoder:
 
         raise ValueError(f"Unsupported vision pool_type {pool_type!r}")
 
-    def __call__(self, *args: Any, **kwargs: Any) -> ModelOutput:
-        return self.forward(*args, **kwargs)
 
-
-class AtomicWhisper:
+class AtomicWhisper(_AtomicEngineBase):
     """Unified Whisper speech encoder-decoder engine."""
 
     def __init__(
@@ -841,11 +844,6 @@ class AtomicWhisper:
         self.act = str(config.get("activation_function", "gelu"))
         self.scale_embedding = bool(config.get("scale_embedding", False))
 
-    def _seam_apply(self, hook_point: str, value: Any, layer_idx: int | None = None) -> Any:
-        if self.seam is not None and self.seam.enabled:
-            return self.seam.apply(hook_point, value, family=self.family, layer_idx=layer_idx)
-        return value
-
     def _attn(
         self,
         query_in: torch.Tensor,
@@ -870,6 +868,7 @@ class AtomicWhisper:
         v = v.view(bsz, kv_len, num_heads, head_dim).transpose(1, 2)
         if kv_cache is not None and cache_idx is not None:
             k, v = kv_cache.update(cache_idx, k, v)
+            k, v = self._seam_apply("kv_cache", (k, v), layer_idx=cache_idx)
         out = self.backend.attention(q, k, v, is_causal=is_causal, past_len=past_len, layer_idx=cache_idx)
         out = out.transpose(1, 2).contiguous().reshape(bsz, q_len, self.d_model)
         return self.backend.linear(out, w[f"{prefix}.out_proj.weight"], w.get(f"{prefix}.out_proj.bias"))
@@ -986,6 +985,3 @@ class AtomicWhisper:
             past_key_values=kv_cache if use_cache else None,
             encoder_last_hidden_state=encoder_hidden_states,
         )
-
-    def __call__(self, *args: Any, **kwargs: Any) -> ModelOutput:
-        return self.forward(*args, **kwargs)

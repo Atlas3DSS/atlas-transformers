@@ -12,6 +12,10 @@ import unittest
 import torch
 from safetensors.torch import save_file
 
+_REPO_ROOT = str(pathlib.Path(__file__).resolve().parent.parent)
+if _REPO_ROOT not in sys.path:
+    sys.path.insert(0, _REPO_ROOT)
+
 from atlas_transformers import (
     HOOK_POINTS,
     AtlasSeam,
