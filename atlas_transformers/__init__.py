@@ -32,6 +32,19 @@ _LAZY_EXPORTS: dict[str, tuple[str, str]] = {
     "register_with_vllm": (".interop.vllm_adapter", "register_with_vllm"),
     "SGLangRadixAttentionBackend": (".interop.sglang_adapter", "SGLangRadixAttentionBackend"),
     "register_with_sglang": (".interop.sglang_adapter", "register_with_sglang"),
+    "StickState": (".speculative", "StickState"),
+    "StickAction": (".speculative", "StickAction"),
+    "StickConfig": (".speculative", "StickConfig"),
+    "StickDecision": (".speculative", "StickDecision"),
+    "SuffixMatch": (".speculative", "SuffixMatch"),
+    "SpeculativeResult": (".speculative", "SpeculativeResult"),
+    "NogoodTable": (".speculative", "NogoodTable"),
+    "SuffixNGramDrafter": (".speculative", "SuffixNGramDrafter"),
+    "FourStateStickController": (".speculative", "FourStateStickController"),
+    "mask_and_renormalize_proposal": (".speculative", "mask_and_renormalize_proposal"),
+    "leviathan_accept_probability": (".speculative", "leviathan_accept_probability"),
+    "leviathan_residual_distribution": (".speculative", "leviathan_residual_distribution"),
+    "speculative_generate": (".speculative", "speculative_generate"),
 }
 
 __all__ = [

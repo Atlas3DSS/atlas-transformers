@@ -436,6 +436,17 @@ class KVCache:
             self._values[layer_idx] = torch.cat((self._values[layer_idx], value), dim=2)
         return self._keys[layer_idx], self._values[layer_idx]
 
+    def crop(self, seq_len: int) -> None:
+        """Roll back cached keys and values to ``seq_len`` tokens along the sequence axis."""
+        if seq_len < 0:
+            raise ValueError(f"seq_len must be non-negative, got {seq_len}")
+        if seq_len == 0:
+            self.clear()
+            return
+        for layer_idx in list(self._keys.keys()):
+            self._keys[layer_idx] = self._keys[layer_idx][:, :, :seq_len, :]
+            self._values[layer_idx] = self._values[layer_idx][:, :, :seq_len, :]
+
     def clear(self) -> None:
         self._keys.clear()
         self._values.clear()

@@ -6,7 +6,7 @@ From-zero Apache-2.0 declarative transformer inference core replacing per-family
 - `zero_pickle: true` (strictly `safetensors.safe_open`; zero `pickle`, zero `torch.load`, zero `eval`/`exec`)
 - Reference parity oracle: Hugging Face `transformers 4.57.3` (`torch 2.9.1+cu126`)
 - Measurement hardware: AMD Ryzen 9 5900XT 16-Core Processor (`x86_64`, 16 physical / 32 logical cores, 62.69 GiB RAM, `Linux-6.8.0-149-generic-x86_64-with-glibc2.39`, Python `3.12.3`, CPU execution)
-- Receipts: [`evidence/parity_and_delta_receipt.json`](evidence/parity_and_delta_receipt.json), [`evidence/live_family_demos.json`](evidence/live_family_demos.json)
+- Receipts: [`evidence/parity_and_delta_receipt.json`](evidence/parity_and_delta_receipt.json), [`evidence/live_family_demos.json`](evidence/live_family_demos.json), [`evidence/speculative_4state_benchmark.json`](evidence/speculative_4state_benchmark.json)
 
 ## Measured Delta (`t=0` Upstream vs `t=2` From-Zero Core)
 
@@ -14,15 +14,16 @@ Both `t=0` and `t=2` raw Python LOC use the same `bytes.count(b'\n') + 1` conven
 
 | Metric | `transformers 4.57.3` (`t=0`) | `atlas-transformers 0.1.0` (`t=2`) | Ratio |
 |---|---:|---:|---:|
-| Package Python files | 2,214 | 11 (+ 371-line `registry.json`) | 201.27x fewer |
-| Package raw Python LOC (`count('\n')+1`) | 1,167,869 | 2,237 | 522.07x smaller |
+| Package Python files | 2,214 | 12 (+ 371-line `registry.json`) | 184.50x fewer |
+| Package raw Python LOC (`count('
+')+1`) | 1,167,869 | 3,123 | 373.96x smaller |
 | `# Copied from` markers | 2,962 | 0 | — |
 | Exact-duplicate functions (`t0_exact_dup_funcs`) | 9,527 | 0 | — |
 | Alpha-normalized duplicate functions (`t1_alpha_dup_funcs`) | — | 0 | — |
-| Cold import (package only, median of 5) | 1,839.04 ms | 10.184 ms | 180.58x faster |
-| Cold import (`atlas_transformers` + `torch`, median of 5) | 1,839.04 ms | 976.063 ms | 1.88x faster |
-| Peak RSS (package only) | 465.98 MB | 24.69 MB | 18.87x lower |
-| Peak RSS (`atlas_transformers` + `torch`) | 465.98 MB | 445.39 MB | 1.05x lower |
+| Cold import (package only, median of 5) | 1,839.04 ms | 10.171 ms | 180.81x faster |
+| Cold import (`atlas_transformers` + `torch`, median of 5) | 1,839.04 ms | 958.435 ms | 1.92x faster |
+| Peak RSS (package only) | 465.98 MB | 24.73 MB | 18.84x lower |
+| Peak RSS (`atlas_transformers` + `torch`) | 465.98 MB | 445.49 MB | 1.05x lower |
 | `AtlasSeam` Toggle-OFF diff | — | `0.0` (bit-exact `torch.equal`) | exact identity |
 
 Top-level `import atlas_transformers` never imports `torch`, `vllm`, `sglang`, or `transformers`. Execution modules load lazily on attribute access.
@@ -70,22 +71,41 @@ Measured live against pinned `transformers 4.57.3` on identical random-init fp32
 
 | Family | Engine | Full `max_abs_diff` | KV-Cache / Pooler `max_abs_diff` | HF fp32 (ms) | Atlas fp32 (ms) | Pass (`<= 1e-5`) |
 |---|---|---:|---:|---:|---:|:---:|
-| `llama` | `causal_lm` | `0.0` | `1.79e-07` (KV) | 3.986 | 0.811 | PASS |
-| `mistral` | `causal_lm` | `0.0` | `2.09e-07` (KV) | 3.915 | 0.822 | PASS |
-| `qwen2` | `causal_lm` | `0.0` | `1.49e-07` (KV) | 3.946 | 0.811 | PASS |
-| `qwen3` | `causal_lm` | `0.0` | `1.79e-07` (KV) | 4.122 | 0.912 | PASS |
-| `qwen3_moe` | `causal_lm` | `1.19e-07` | `1.79e-07` (KV) | 5.075 | 1.650 | PASS |
-| `mixtral` | `causal_lm` | `1.49e-07` | `1.79e-07` (KV) | 5.191 | 1.610 | PASS |
-| `gemma2` | `causal_lm` | `3.87e-07` | `2.98e-07` (KV) | 7.312 | 1.129 | PASS |
-| `phi3` | `causal_lm` | `0.0` | `1.79e-07` (KV) | 3.941 | 0.811 | PASS |
-| `deepseek_v3` | `causal_lm` | `0.0` | `2.38e-07` (KV) | 4.916 | 1.552 | PASS |
-| `gpt2` | `causal_lm` | `0.0` | `1.79e-07` (KV) | 3.870 | 0.560 | PASS |
-| `gpt_neox` | `causal_lm` | `0.0` | `2.24e-07` (KV) | 3.851 | 0.693 | PASS |
-| `bert` | `encoder` | `0.0` | `0.0` (pooler) | 0.693 | 0.485 | PASS |
-| `roberta` | `encoder` | `0.0` | `0.0` (pooler) | 0.745 | 0.482 | PASS |
-| `whisper` | `whisper` | `0.0` | `0.0` (enc) / `1.64e-07` (KV) | 5.174 | 1.382 | PASS |
-| `clip` | `vision_encoder` | `0.0` | `0.0` (pooler) | 0.635 | 0.516 | PASS |
-| `siglip` | `vision_encoder` | `0.0` | `6.56e-07` (pooler) | 0.841 | 0.621 | PASS |
+| `llama` | `causal_lm` | `0.0` | `1.79e-07` (KV) | 4.060 | 0.796 | PASS |
+| `mistral` | `causal_lm` | `0.0` | `2.09e-07` (KV) | 3.948 | 0.819 | PASS |
+| `qwen2` | `causal_lm` | `0.0` | `1.49e-07` (KV) | 3.895 | 0.792 | PASS |
+| `qwen3` | `causal_lm` | `0.0` | `1.79e-07` (KV) | 4.082 | 0.906 | PASS |
+| `qwen3_moe` | `causal_lm` | `1.19e-07` | `1.79e-07` (KV) | 5.008 | 1.588 | PASS |
+| `mixtral` | `causal_lm` | `1.49e-07` | `1.79e-07` (KV) | 5.048 | 1.531 | PASS |
+| `gemma2` | `causal_lm` | `3.87e-07` | `2.98e-07` (KV) | 7.207 | 1.104 | PASS |
+| `phi3` | `causal_lm` | `0.0` | `1.79e-07` (KV) | 3.971 | 0.784 | PASS |
+| `deepseek_v3` | `causal_lm` | `0.0` | `2.38e-07` (KV) | 4.732 | 1.501 | PASS |
+| `gpt2` | `causal_lm` | `0.0` | `1.79e-07` (KV) | 3.716 | 0.542 | PASS |
+| `gpt_neox` | `causal_lm` | `0.0` | `2.24e-07` (KV) | 4.094 | 0.657 | PASS |
+| `bert` | `encoder` | `0.0` | `0.0` (pooler) | 0.641 | 0.465 | PASS |
+| `roberta` | `encoder` | `0.0` | `0.0` (pooler) | 0.713 | 0.452 | PASS |
+| `whisper` | `whisper` | `0.0` | `0.0` (enc) / `1.64e-07` (KV) | 4.897 | 1.321 | PASS |
+| `clip` | `vision_encoder` | `0.0` | `0.0` (pooler) | 0.625 | 0.622 | PASS |
+| `siglip` | `vision_encoder` | `0.0` | `6.56e-07` (pooler) | 0.836 | 0.627 | PASS |
+
+## 4-State Dynamical Speculative Decode Stick (`atlas_transformers/speculative.py`)
+
+Opt-in (`Toggle-OFF == 0.0` default) dynamical speculative decoding combining a 4-state hysteresis stick (`01_NO_GOOD`, `00-_LIKELY_NO_GOOD`, `00+_MAYBE_GOOD`, `10_PROBABLY_GOOD`), a bounded `T0` prefix-nogood cache, a zero-FLOP `T1` suffix/n-gram drafter, and exact Leviathan/Chen rejection sampling (using renormalized `q'` after `NO_GOOD` masking). Full receipt: [`evidence/speculative_4state_benchmark.json`](evidence/speculative_4state_benchmark.json).
+
+- **`K1` Exact Greedy Identity:** `100.0%` token-for-token match vs plain target across all workloads (`96/96` on real `Qwen/Qwen3-4B`, `120/120` on the neural-draft suite).
+- **`K2` Analytical Stochastic Exactness:** Exact expectation proof (`test_k2_exact_stochastic_distribution_with_nogood_masking`, zero Monte Carlo noise) confirming `NO_GOOD` masking `q -> q'` preserves target distribution `p(x)` identically (`max_tv_diff < 1e-6`).
+- **Real `Qwen/Qwen3-4B` (`4.02B` params, `bfloat16`, CPU, zero extra draft weights — `T1 SuffixNGram + T0 Nogood`, 3 workloads x 32 tokens = 96 tokens):**
+
+| Arm | Exact Match | Target Forwards | Wasted Verify Tokens | Verify Efficiency | Accepted / Target Step | Total Wall (s) |
+|---|---:|---:|---:|---:|---:|---:|
+| `plain_target` | `96/96` (`1.0`) | 96 | 0 | 1.000 | 1.000 | 119.95 |
+| `static_k4` | `96/96` (`1.0`) | 60 | 41 | 0.694 | 1.600 | 118.72 |
+| `static_k8` | `96/96` (`1.0`) | 57 | 86 | 0.520 | 1.684 | 131.31 |
+| **`4state_stick`** | **`96/96` (`1.0`)** | **55** | **44** | **0.679** | **1.745** | **117.87** |
+
+On `high_redundancy_code_edit` (32 tokens), `4state_stick` needed **3** target forward passes (`0` wasted, `29` `10_PROBABLY_GOOD` stretched tokens) vs `32` (`plain_target`), `8` (`static_k4`), and `5` (`static_k8`). Pooled across all 3 real `Qwen/Qwen3-4B` workloads, `4state_stick` achieved the lowest wall time (`117.87 s`) and highest accepted/target step (`1.745`), while `static_k4` edged pooled verify efficiency (`0.694` vs `0.679`) on `math_formula_continuation`.
+
+- **Small Neural-Draft Pair (`qwen3`, `fp32`, CPU, 3 workloads x 40 tokens = 120 tokens):** `4state_stick` beat both static baselines on all 3 workloads across all 3 metrics — target forwards `93` (vs `119`/`119`), draft forwards `72` (vs `434`/`820`), wasted verify tokens `82` (vs `433`/`819`), verify efficiency `0.588` (vs `0.213`/`0.125`), wall `0.2887 s` (vs `0.8181 s`/`1.3797 s`).
 
 ## Architecture (`T0 -> T1 -> T2`)
 
@@ -112,6 +132,7 @@ out = model(input_ids, use_cache=True)
 python -B -m unittest discover -s tests -v
 python -B scripts/measure_receipt.py
 python -B demos/run_family_demos.py
+python -B demos/bench_4state_speculative.py
 sha256sum --strict -c SHA256SUMS.txt
 ```
 
