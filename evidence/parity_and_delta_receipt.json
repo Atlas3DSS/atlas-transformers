@@ -1,0 +1,253 @@
+{
+  "schema": "atlas_transformers_parity_and_delta_receipt/v1",
+  "certifies_zero_unknowns": false,
+  "zero_pickle": true,
+  "reference_oracle": {
+    "package": "transformers",
+    "version": "4.57.3",
+    "torch_version": "2.9.1+cu126"
+  },
+  "t0_upstream_baseline": {
+    "package": "transformers",
+    "version": "4.57.3",
+    "py_files": 2214,
+    "raw_loc": 1167869,
+    "copied_from_markers": 2962,
+    "exact_dup_functions": 9527,
+    "cold_import_ms_median": 1839.04,
+    "peak_rss_mb": 465.98
+  },
+  "t2_atlas_transformers": {
+    "package": "atlas_transformers",
+    "version": "0.1.0",
+    "package_py_files": 10,
+    "package_raw_loc": 2217,
+    "registry_json_lines": 370,
+    "repo_total_py_files": 13,
+    "repo_total_py_loc": 3149,
+    "cold_import_package_only": {
+      "import_stmt": "import atlas_transformers",
+      "runs_ms": [
+        10.161,
+        10.685,
+        10.259,
+        9.888,
+        9.891
+      ],
+      "median_ms": 10.161,
+      "peak_rss_mb": 14.5
+    },
+    "cold_import_with_torch": {
+      "import_stmt": "import atlas_transformers, torch",
+      "runs_ms": [
+        954.526,
+        956.002,
+        991.045,
+        985.772,
+        966.108
+      ],
+      "median_ms": 966.108,
+      "peak_rss_mb": 445.68
+    }
+  },
+  "deltas_t0_to_t2": {
+    "package_loc_reduction_x": 526.78,
+    "package_file_reduction_x": 221.4,
+    "cold_import_speedup_pkg_only_x": 180.99,
+    "cold_import_speedup_with_torch_x": 1.9,
+    "peak_rss_reduction_pkg_only_x": 32.14,
+    "peak_rss_reduction_with_torch_x": 1.05
+  },
+  "parity": {
+    "verified_families": [
+      "llama",
+      "mistral",
+      "qwen2",
+      "qwen3",
+      "qwen3_moe",
+      "mixtral",
+      "gemma2",
+      "phi3",
+      "deepseek_v3",
+      "gpt2",
+      "gpt_neox",
+      "bert",
+      "roberta",
+      "whisper",
+      "clip",
+      "siglip"
+    ],
+    "verified_count": 16,
+    "attempted_count": 16,
+    "tolerance_fp32": 1e-05,
+    "per_family": {
+      "llama": {
+        "engine": "causal_lm",
+        "dtype": "float32",
+        "max_abs_diff": 0.0,
+        "kv_cache_max_abs_diff": 1.7881393432617188e-07,
+        "hf_forward_ms": 4.289,
+        "atlas_forward_ms": 0.808,
+        "pass_1e_5": true
+      },
+      "mistral": {
+        "engine": "causal_lm",
+        "dtype": "float32",
+        "max_abs_diff": 0.0,
+        "kv_cache_max_abs_diff": 2.086162567138672e-07,
+        "hf_forward_ms": 4.156,
+        "atlas_forward_ms": 0.859,
+        "pass_1e_5": true
+      },
+      "qwen2": {
+        "engine": "causal_lm",
+        "dtype": "float32",
+        "max_abs_diff": 0.0,
+        "kv_cache_max_abs_diff": 1.4901161193847656e-07,
+        "hf_forward_ms": 4.162,
+        "atlas_forward_ms": 0.78,
+        "pass_1e_5": true
+      },
+      "qwen3": {
+        "engine": "causal_lm",
+        "dtype": "float32",
+        "max_abs_diff": 0.0,
+        "kv_cache_max_abs_diff": 1.7881393432617188e-07,
+        "hf_forward_ms": 4.212,
+        "atlas_forward_ms": 0.908,
+        "pass_1e_5": true
+      },
+      "qwen3_moe": {
+        "engine": "causal_lm",
+        "dtype": "float32",
+        "max_abs_diff": 1.1920928955078125e-07,
+        "kv_cache_max_abs_diff": 1.7881393432617188e-07,
+        "hf_forward_ms": 5.372,
+        "atlas_forward_ms": 1.519,
+        "pass_1e_5": true
+      },
+      "mixtral": {
+        "engine": "causal_lm",
+        "dtype": "float32",
+        "max_abs_diff": 1.4901161193847656e-07,
+        "kv_cache_max_abs_diff": 1.7881393432617188e-07,
+        "hf_forward_ms": 5.06,
+        "atlas_forward_ms": 1.436,
+        "pass_1e_5": true
+      },
+      "gemma2": {
+        "engine": "causal_lm",
+        "dtype": "float32",
+        "max_abs_diff": 3.8743019104003906e-07,
+        "kv_cache_max_abs_diff": 2.980232238769531e-07,
+        "hf_forward_ms": 7.237,
+        "atlas_forward_ms": 1.064,
+        "pass_1e_5": true
+      },
+      "phi3": {
+        "engine": "causal_lm",
+        "dtype": "float32",
+        "max_abs_diff": 0.0,
+        "kv_cache_max_abs_diff": 1.7881393432617188e-07,
+        "hf_forward_ms": 4.182,
+        "atlas_forward_ms": 0.761,
+        "pass_1e_5": true
+      },
+      "deepseek_v3": {
+        "engine": "causal_lm",
+        "dtype": "float32",
+        "max_abs_diff": 0.0,
+        "kv_cache_max_abs_diff": 2.384185791015625e-07,
+        "hf_forward_ms": 4.784,
+        "atlas_forward_ms": 1.423,
+        "pass_1e_5": true
+      },
+      "gpt2": {
+        "engine": "causal_lm",
+        "dtype": "float32",
+        "max_abs_diff": 0.0,
+        "kv_cache_max_abs_diff": 1.7881393432617188e-07,
+        "hf_forward_ms": 3.734,
+        "atlas_forward_ms": 0.511,
+        "pass_1e_5": true
+      },
+      "gpt_neox": {
+        "engine": "causal_lm",
+        "dtype": "float32",
+        "max_abs_diff": 0.0,
+        "kv_cache_max_abs_diff": 2.2351741790771484e-07,
+        "hf_forward_ms": 3.776,
+        "atlas_forward_ms": 0.645,
+        "pass_1e_5": true
+      },
+      "bert": {
+        "engine": "encoder",
+        "dtype": "float32",
+        "max_abs_diff": 0.0,
+        "pooler_max_abs_diff": 0.0,
+        "hf_forward_ms": 0.666,
+        "atlas_forward_ms": 0.44,
+        "pass_1e_5": true
+      },
+      "roberta": {
+        "engine": "encoder",
+        "dtype": "float32",
+        "max_abs_diff": 0.0,
+        "pooler_max_abs_diff": 0.0,
+        "hf_forward_ms": 0.704,
+        "atlas_forward_ms": 0.459,
+        "pass_1e_5": true
+      },
+      "whisper": {
+        "engine": "whisper",
+        "dtype": "float32",
+        "max_abs_diff": 0.0,
+        "encoder_max_abs_diff": 0.0,
+        "kv_cache_max_abs_diff": 1.6391277313232422e-07,
+        "hf_forward_ms": 4.993,
+        "atlas_forward_ms": 1.203,
+        "pass_1e_5": true
+      },
+      "clip": {
+        "engine": "vision_encoder",
+        "dtype": "float32",
+        "max_abs_diff": 0.0,
+        "pooler_max_abs_diff": 0.0,
+        "hf_forward_ms": 0.604,
+        "atlas_forward_ms": 0.47,
+        "pass_1e_5": true
+      },
+      "siglip": {
+        "engine": "vision_encoder",
+        "dtype": "float32",
+        "max_abs_diff": 0.0,
+        "pooler_max_abs_diff": 6.556510925292969e-07,
+        "hf_forward_ms": 0.815,
+        "atlas_forward_ms": 0.59,
+        "pass_1e_5": true
+      }
+    },
+    "atlas_seam": {
+      "default_enabled": false,
+      "hook_points": [
+        "pre_norm",
+        "post_rope",
+        "kv_cache",
+        "post_attn",
+        "mlp_or_moe_residual",
+        "pre_lm_head"
+      ],
+      "toggle_off_max_abs_diff": 0.0,
+      "toggle_off_bit_exact": true,
+      "toggle_on_max_abs_diff": 0.49741625785827637,
+      "toggle_restored_off_max_abs_diff": 0.0,
+      "toggle_restored_bit_exact": true
+    }
+  },
+  "scope_and_limitations": [
+    "Differential fp32 parity is verified on tiny random-init CPU checkpoints (hidden_size=64, 2 layers, 4 heads, vocab=256) against transformers 4.57.3; production 7B-671B weight downloads, bf16/fp8 quantized kernels, and multi-GPU tensor-parallel collectives are not measured in this receipt.",
+    "Only the 16 Phase-1 families listed in verified_families are implemented and verified; other Hugging Face model_types are explicitly out of scope and raise KeyError.",
+    "vLLM PagedAttention and SGLang RadixAttention adapters are verified via stub contracts; live vLLM/SGLang runtime integration requires those optional packages installed.",
+    "Training autograd, tokenization, generation beam-search heuristics, and Hub network downloading are intentionally omitted from this inference core."
+  ]
+}
