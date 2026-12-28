@@ -45,6 +45,12 @@ _LAZY_EXPORTS: dict[str, tuple[str, str]] = {
     "leviathan_accept_probability": (".speculative", "leviathan_accept_probability"),
     "leviathan_residual_distribution": (".speculative", "leviathan_residual_distribution"),
     "speculative_generate": (".speculative", "speculative_generate"),
+    "StackOptConfig": (".stack_opt", "StackOptConfig"),
+    "StackOptBackend": (".stack_opt", "StackOptBackend"),
+    "lookup_kernel_hint": (".stack_opt", "lookup_kernel_hint"),
+    "yarn_mscale": (".stack_opt", "yarn_mscale"),
+    "build_swa_window_pyramid": (".stack_opt", "build_swa_window_pyramid"),
+    "validate_jepa_decision": (".stack_opt", "validate_jepa_decision"),
 }
 
 __all__ = [
